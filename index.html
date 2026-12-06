@@ -4839,9 +4839,9 @@ function openAppFeedback(){var q=new URLSearchParams({app:'zeitstrahl',version:'
       if(u.origin===location.origin&&!/\/vendor\//.test(u.pathname)&&urls.indexOf(u.pathname)<0)urls.push(u.pathname);
     });
     function sig(){
-      return Promise.all(urls.map(function(u){
-        return fetch(u,{method:'HEAD',cache:'no-store'}).then(function(r){return r.ok?(r.headers.get('etag')||r.headers.get('last-modified')||''):'';});
-      })).then(function(a){return a.join('|');}).catch(function(){return null;});
+      /* Nur sw.js vergleichen: Die Versionsnummer darin ändert sich bei jedem echten Update.
+         ETag/Datum waren unzuverlässig (GitHub Pages liefert sie je nach Server unterschiedlich). */
+      return fetch(base+'sw.js',{cache:'no-store'}).then(function(r){return r.ok?r.text():null;}).then(function(t){return t&&/CACHE/.test(t)?t:null;}).catch(function(){return null;});
     }
     var baseSig=null,shown=false,snooze=0;
     function bar(){
